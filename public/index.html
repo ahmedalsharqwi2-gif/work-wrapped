@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Wrapped</title>
+<meta name="description" content="Paste your work notes from the year and get a Wrapped-style recap of your wins, themes and superpower. Powered by Netlify AI Gateway.">
+<meta property="og:title" content="Work Wrapped">
+<meta property="og:description" content="Your work year, wrapped. Paste notes, get shareable recap cards.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="input" class="wrap">
+    <h1>Work <span>Wrapped</span></h1>
+    <p class="lead">Paste your wins, projects and lessons from the year. Get a Wrapped-style recap you can click through and share. Bullet points are fine.</p>
+    <label for="nm">Your first name (optional)</label>
+    <input id="nm" maxlength="40" placeholder="e.g. Sam" autocomplete="off">
+    <label for="notes">Your year in notes</label>
+    <textarea id="notes" rows="10" maxlength="6000" placeholder="- Shipped the billing rewrite in March&#10;- Mentored two new hires&#10;- Lost a big deal, learned to ask about budget earlier&#10;..."></textarea>
+    <div class="row">
+      <button id="go" class="btn">Wrap my year</button>
+      <button id="sample" class="btn ghost" type="button">Try sample notes</button>
+      <span id="count" class="muted">0 / 6000</span>
+    </div>
+    <p id="err" role="alert"></p>
+    <p class="muted small">Your notes go to an AI model through Netlify AI Gateway to build the recap. Nothing is stored. Do not paste anything confidential.</p>
+  </section>
+  <section id="story" class="wrap hidden" aria-live="polite">
+    <div id="bars"></div>
+    <div id="card" class="card"></div>
+    <div class="row nav">
+      <button id="prev" class="btn ghost">Back</button>
+      <button id="next" class="btn">Next</button>
+    </div>
+    <div class="row">
+      <button id="copy" class="btn ghost">Copy as text</button>
+      <button id="again" class="btn ghost">Start over</button>
+    </div>
+    <p id="src" class="muted small"></p>
+  </section>
+</main>
+<footer>Built for Netlify Unwrapped with Netlify AI Gateway.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

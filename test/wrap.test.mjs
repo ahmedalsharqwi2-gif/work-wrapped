@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { extractJson, normalize, fallback, makeLimiter, buildPrompt } from '../netlify/functions/lib.mjs';
+const good = { headline: 'A year of shipping', bigNumber: { value: '12', label: 'launches' }, themes: ['ship', 'team'], superpower: { title: 'Closer', detail: 'x' }, biggestWin: { title: 'a', detail: 'b' }, growthMoment: { title: 'c', detail: 'd' }, nextYear: ['a', 'b'], summary: 'Nice.' };
+assert.deepEqual(extractJson('here ```json\n' + JSON.stringify(good) + '\n``` ok').headline, good.headline);
+assert.equal(extractJson('nope'), null);
+assert.ok(normalize(good));
+assert.equal(normalize({ headline: 'x' }), null);
+assert.equal(normalize(null), null);
+const f = fallback('Shipped the billing rewrite\nLed onboarding project\nShipped dark mode');
+assert.ok(f.degraded && f.themes.includes('shipped'));
+const lim = makeLimiter(2, 1000);
+assert.ok(lim('a', 0) && lim('a', 1) && !lim('a', 2) && lim('a', 2000) && lim('b', 2));
+assert.match(buildPrompt('hello world', 'Sam'), /untrusted text/);
+console.log('ok');
