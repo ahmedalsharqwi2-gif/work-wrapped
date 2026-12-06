@@ -16,7 +16,8 @@ Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2 (work
 - Every card is tied to your notes: the model must quote the line it used, and the function drops any quote that is not really in your notes. A big number that is not in the notes is removed.
 - The prompt tells the model to use only facts from the notes and treats the notes as untrusted data.
 - The reply is parsed and validated (`netlify/functions/lib.mjs`). Bad output never reaches the page.
-- Input is capped at 6,000 characters and each visitor gets 6 requests per minute, which protects the free credit balance.
+- Input is capped at 6,000 characters (a warning shows when you go over). Rate limiting is best effort: a Netlify platform rule (6 per minute per IP) plus an in-memory per-instance limiter. It protects the free credit balance but is not a hard guarantee.
+- "Checked" means the quoted words were found verbatim in your notes and a big number appears as a whole token inside its own quote. It does not prove the AI interpreted them correctly. Notes in any language work (Unicode matching); the prompt and interface are English.
 - If the gateway fails, the app shows a plain word-count recap and says clearly that AI was unavailable.
 - We do not store your notes. They pass through Netlify AI Gateway to a third-party model to build the recap.
 - Copy as text and the downloadable PNG card contain only the generated recap, never the raw notes. There is no share link, so nothing about your notes ends up in a URL.

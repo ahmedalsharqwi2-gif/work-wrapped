@@ -52,25 +52,27 @@ export function normalize(raw) {
   return out;
 }
 
-const squash = (t) => String(t).toLowerCase().replace(/[^a-z0-9%$.]+/g, ' ').trim();
+const squash = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}%$.]+/gu, ' ').replace(/\.+(?=\s|$)/g, '').trim();
 // Keep an "evidence" quote only if it really appears in the user's notes. Otherwise drop it.
 export function verifyEvidence(w, notes) {
   const hay = ' ' + squash(notes) + ' ';
-  const ok = (q) => { const n = squash(q); return n.length >= 6 && hay.includes(' ' + n + ' ') || (n.length >= 6 && hay.includes(n)); };
+  const ok = (q) => { const n = squash(q); return n.length >= 6 && hay.includes(' ' + n + ' '); };
   for (const k of ['bigNumber', 'superpower', 'biggestWin', 'growthMoment']) {
     const o = w[k]; if (!o) continue;
     o.evidence = o.evidence && ok(o.evidence) ? o.evidence : '';
   }
-  // A big number must itself appear in the notes, otherwise it may be invented.
+  // A big number must appear as a whole token in the notes AND inside its own quote, otherwise it may be invented
+  // or borrowed from an unrelated line. Quote matching proves the words are there, not that the AI read them correctly.
   const v = squash(w.bigNumber.value || '');
-  if (v && !hay.includes(v)) { w.bigNumber = { value: '', label: '', evidence: '' }; }
+  const inEv = ' ' + squash(w.bigNumber.evidence || '') + ' ';
+  if (v && (!hay.includes(' ' + v + ' ') || !inEv.includes(' ' + v + ' ') && !inEv.includes(v))) { w.bigNumber = { value: '', label: '', evidence: '' }; }
   return w;
 }
 
 const STOP = new Set('the a an and or of to in on for with at by from is was were be been are this that it as we i my our me had has have not but so if then than into over under out up down about more most very also just did do done made make get got'.split(' '));
 
 export function fallback(notes) {
-  const words = (notes.toLowerCase().match(/[a-z][a-z'-]{3,}/g) || []).filter((w) => !STOP.has(w));
+  const words = (notes.toLowerCase().match(/\p{L}[\p{L}'-]{3,}/gu) || []).filter((w) => !STOP.has(w));
   const freq = new Map();
   for (const w of words) freq.set(w, (freq.get(w) || 0) + 1);
   const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w]) => w);

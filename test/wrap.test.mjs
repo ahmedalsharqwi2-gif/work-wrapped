@@ -19,3 +19,18 @@ const bad = normalize({ ...good, bigNumber: { value: '99%', label: 'made up', ev
 verifyEvidence(bad, 'Shipped billing');
 assert.equal(bad.bigNumber.value, '');
 console.log('ok');
+
+// --- review fixes: whole-token numbers, number bound to its quote, unicode, body shape
+{
+  const mk = (value, evidence) => normalize({ ...good, bigNumber: { value, label: 'x', evidence } });
+  const a = mk('2', 'Shipped 12 launches'); verifyEvidence(a, 'Shipped 12 launches'); assert.equal(a.bigNumber.value, '', '2 must not match 12');
+  const b = mk('$1M', 'Won an unrelated award'); verifyEvidence(b, 'Won an unrelated award\n- Raised $1M'); assert.equal(b.bigNumber.value, '', 'number must sit in its own quote');
+  const c = mk('22%', 'Cut costs by 22%'); verifyEvidence(c, '- Cut costs by 22%.'); assert.equal(c.bigNumber.value, '22%'); assert.equal(c.bigNumber.evidence, 'Cut costs by 22%');
+  const d = mk('12', 'Shipped 12 launches'); verifyEvidence(d, 'Shipped 12 launches in total'); assert.equal(d.bigNumber.value, '12');
+  const u = normalize({ ...good, superpower: { title: 't', detail: 'd', evidence: 'Lancé le nouveau système' } }); verifyEvidence(u, '- Lancé le nouveau système en mars'); assert.equal(u.superpower.evidence, 'Lancé le nouveau système');
+  const partial = normalize({ ...good, superpower: { title: 't', detail: 'd', evidence: 'ship' } }); verifyEvidence(partial, 'Shipped billing'); assert.equal(partial.superpower.evidence, '', 'short or partial-word quote is dropped');
+}
+import handler from '../netlify/functions/wrap.mjs';
+for (const raw of ['null', '[]', '5', '"hi"']) { const r = await handler(new Request('http://x/api/wrap', { method: 'POST', body: raw }), {}); assert.equal(r.status, 400, 'body ' + raw); }
+{ const r = await handler(new Request('http://x/api/wrap', { method: 'POST', body: '{bad' }), {}); assert.equal(r.status, 400); }
+console.log('review-fix tests ok');

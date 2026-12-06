@@ -64,7 +64,7 @@ async function run(notesIn, sampleMode) {
     if (d.source !== 'ai-gateway') { b.innerHTML = '<span class="spin"></span>Trying the AI again...'; try { const d2 = await call(); if (d2.source === 'ai-gateway') d = d2; } catch {} }
     wrappedData = d.wrapped; who = name; slides = build(d.wrapped, name); plain = toText(d.wrapped, name); i = 0;
     gw = d.source === 'ai-gateway';
-    $('src').innerHTML = gw ? `<span class="badge ok">AI Gateway · ${esc(d.model || 'model')}</span> Written by an AI model from your notes. Quotes marked &ldquo;From your notes&rdquo; were matched against your pasted text on the server. Long lines may be shortened (shown with \u2026).` : `<span class="badge warn">AI catching its breath</span> The AI was unavailable, so this recap uses simple word counts only. Try again in a minute.`;
+    $('src').innerHTML = gw ? `<span class="badge ok">AI Gateway · ${esc(d.model || 'model')}</span> Written by an AI model from your notes. Quotes marked &ldquo;From your notes&rdquo; were matched word for word against your pasted text. The AI&rsquo;s reading of them is not verified. Long lines may be shortened (shown with \u2026).` : `<span class="badge warn">AI catching its breath</span> The AI was unavailable, so this recap uses simple word counts only. Try again in a minute.`;
     $('retry').classList.toggle('hidden', gw); $('input').classList.add('hidden'); $('story').classList.remove('hidden'); show(); window.scrollTo(0, 0);
   } catch (e) { $('err').textContent = e.message || 'Network error. Try again.'; }
   finally { b.disabled = false; b.textContent = 'Wrap my year'; }
@@ -72,7 +72,7 @@ async function run(notesIn, sampleMode) {
 $('go').onclick = () => run($('notes').value);
 $('next').onclick = () => go(1); $('prev').onclick = () => go(-1);
 document.addEventListener('keydown', (e) => { if ($('story').classList.contains('hidden')) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
-$('copy').onclick = () => navigator.clipboard.writeText(plain).then(() => { $('copy').textContent = 'Copied!'; setTimeout(() => ($('copy').textContent = 'Copy as text'), 1500); });
+$('copy').onclick = () => { const done = (t) => { $('copy').textContent = t; setTimeout(() => ($('copy').textContent = 'Copy as text'), 1800); }; try { navigator.clipboard.writeText(plain).then(() => done('Copied!'), () => done('Copy blocked: select the text instead')); } catch { done('Copy not available here'); } };
 $('retry').onclick = () => { $('story').classList.add('hidden'); $('input').classList.remove('hidden'); run(lastNotes); };
 $('again').onclick = () => { $('story').classList.add('hidden'); $('input').classList.remove('hidden'); };
 
