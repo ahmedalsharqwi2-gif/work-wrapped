@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work Wrapped</title>
-<meta name="description" content="Spotify Wrapped for your work year: paste your notes, get a click-through recap of your wins, themes and superpower, ready to share.">
+<meta name="description" content="Your work year, wrapped: paste your notes, get a click-through recap of your wins, themes and superpower, plus a card image to share.">
 <meta property="og:title" content="Work Wrapped">
-<meta property="og:description" content="Your work year, wrapped. Paste notes, get shareable recap cards.">
+<meta property="og:description" content="Your work year, wrapped: a click-through recap with a downloadable card.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,8 +14,8 @@
 <main id="app">
   <section id="input" class="wrap">
     <h1>Work <span>Wrapped</span></h1>
-    <p class="lead">Paste your wins, projects and lessons from the year. Get a Wrapped-style recap you can click through and share. Bullet points are fine.</p>
-    <div class="row" style="margin:0 0 4px"><button id="sample" class="btn ghost" type="button">Try sample notes</button><span class="muted small">No notes handy? One click fills an example.</span></div>
+    <p class="lead">Paste your wins, projects and lessons from the year. Get a click-through recap you can share as a card. Bullet points are fine.</p>
+    <div class="row" style="margin:0 0 4px"><button id="sample" class="btn ghost" type="button">Try sample notes</button><span class="muted small">No notes handy? One click wraps an example year.</span></div>
     <label for="nm">Your first name (optional)</label>
     <input id="nm" maxlength="40" placeholder="e.g. Sam" autocomplete="off">
     <label for="notes">Your year in notes</label>
@@ -25,7 +25,7 @@
             <span id="count" class="muted">0 / 6000</span>
     </div>
     <p id="err" role="alert"></p>
-    <p class="muted small">Your notes go to an AI model through Netlify AI Gateway to build the recap. We do not store your notes. Do not paste anything confidential.</p>
+    <p class="muted small">Your notes are sent through Netlify AI Gateway to an AI model provider (Anthropic) to build the recap. We do not store your notes. Do not paste secrets, passwords or confidential information. Limits: 6,000 characters, 6 recaps per minute per visitor.</p>
   </section>
   <section id="story" class="wrap hidden" aria-live="polite">
     <div id="bars"></div>
@@ -35,6 +35,7 @@
       <button id="next" class="btn">Next</button>
     </div>
     <div class="row">
+      <button id="dl" class="btn">Download card (PNG)</button>
       <button id="copy" class="btn ghost">Copy as text</button>
       <button id="again" class="btn ghost">Start over</button>
     </div>

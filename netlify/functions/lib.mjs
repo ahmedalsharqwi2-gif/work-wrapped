@@ -14,11 +14,12 @@ ${notes}
 Reply with ONLY a JSON object, no markdown, with these keys:
 {
  "headline": "short punchy title for their year, max 8 words",
- "bigNumber": {"value": "a number or short stat taken from the notes", "label": "what it counts"},
+ "bigNumber": {"value": "a number or short stat taken from the notes", "label": "what it counts", "evidence": "exact line or phrase copied from the notes that contains it"},
  "themes": ["3 to 4 themes of the year, 1-3 words each"],
- "superpower": {"title": "2-4 word name", "detail": "one sentence"},
- "biggestWin": {"title": "short", "detail": "one sentence"},
- "growthMoment": {"title": "short", "detail": "one sentence about something hard or learned"},
+ "plotTwist": "one surprising pattern or insight about their year, one sentence, grounded in the notes",
+ "superpower": {"title": "2-4 word name", "detail": "one sentence", "evidence": "exact phrase copied from the notes"},
+ "biggestWin": {"title": "short", "detail": "one sentence", "evidence": "exact phrase copied from the notes"},
+ "growthMoment": {"title": "short", "detail": "one sentence about something hard or learned", "evidence": "exact phrase copied from the notes"},
  "nextYear": ["3 short focus suggestions grounded in the notes"],
  "summary": "2 sentences, encouraging, specific"
 }`;
@@ -32,13 +33,14 @@ export function extractJson(text) {
 }
 
 const str = (v, n = 220) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
-const pair = (o) => ({ title: str(o && o.title, 60), detail: str(o && o.detail, 240) });
+const pair = (o) => ({ title: str(o && o.title, 60), detail: str(o && o.detail, 240), evidence: str(o && o.evidence, 200) });
 
 export function normalize(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const out = {
     headline: str(raw.headline, 80),
-    bigNumber: { value: str(raw.bigNumber && raw.bigNumber.value, 20), label: str(raw.bigNumber && raw.bigNumber.label, 80) },
+    bigNumber: { value: str(raw.bigNumber && raw.bigNumber.value, 20), label: str(raw.bigNumber && raw.bigNumber.label, 80), evidence: str(raw.bigNumber && raw.bigNumber.evidence, 200) },
+    plotTwist: str(raw.plotTwist, 260),
     themes: Array.isArray(raw.themes) ? raw.themes.map((t) => str(t, 30)).filter(Boolean).slice(0, 4) : [],
     superpower: pair(raw.superpower),
     biggestWin: pair(raw.biggestWin),
@@ -48,6 +50,21 @@ export function normalize(raw) {
   };
   if (!out.headline || !out.summary || out.themes.length === 0) return null;
   return out;
+}
+
+const squash = (t) => String(t).toLowerCase().replace(/[^a-z0-9%$.]+/g, ' ').trim();
+// Keep an "evidence" quote only if it really appears in the user's notes. Otherwise drop it.
+export function verifyEvidence(w, notes) {
+  const hay = ' ' + squash(notes) + ' ';
+  const ok = (q) => { const n = squash(q); return n.length >= 6 && hay.includes(' ' + n + ' ') || (n.length >= 6 && hay.includes(n)); };
+  for (const k of ['bigNumber', 'superpower', 'biggestWin', 'growthMoment']) {
+    const o = w[k]; if (!o) continue;
+    o.evidence = o.evidence && ok(o.evidence) ? o.evidence : '';
+  }
+  // A big number must itself appear in the notes, otherwise it may be invented.
+  const v = squash(w.bigNumber.value || '');
+  if (v && !hay.includes(v)) { w.bigNumber = { value: '', label: '', evidence: '' }; }
+  return w;
 }
 
 const STOP = new Set('the a an and or of to in on for with at by from is was were be been are this that it as we i my our me had has have not but so if then than into over under out up down about more most very also just did do done made make get got'.split(' '));
@@ -66,6 +83,7 @@ export function fallback(notes) {
     superpower: { title: 'Showing up', detail: 'You kept notes all year, which is a habit worth keeping.' },
     biggestWin: { title: 'First entry', detail: first.slice(0, 160) },
     growthMoment: { title: 'Looking back', detail: 'Writing the year down is the first step to learning from it.' },
+    plotTwist: '',
     nextYear: ['Keep notes weekly', 'Pick one theme to go deeper on', 'Celebrate small wins'],
     summary: 'The AI summary was not available just now, so this recap is built from word counts alone. Try again in a minute for the full version.',
     degraded: true,

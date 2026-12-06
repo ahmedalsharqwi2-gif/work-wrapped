@@ -29,3 +29,4 @@ input:focus,textarea:focus{outline:2px solid var(--acc2)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:18px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;margin-right:8px;vertical-align:-2px}@keyframes r{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.card,.spin{animation:none}}
+.ev{font-size:14px!important;opacity:.85;font-style:italic;border-left:3px solid #fff8;padding-left:10px}.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px}.badge.ok{background:#12633f;color:#c4f5dc}.badge.warn{background:#7a5200;color:#ffe2a8}

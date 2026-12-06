@@ -1,8 +1,8 @@
 # Work Wrapped
 
-Paste your work notes from the year and get a Wrapped-style recap: headline, big number, themes, superpower, biggest win, growth moment and next-year focus, as cards you click through and share.
+Paste your work notes from the year and get a click-through year-in-review: headline, big number, themes, superpower, biggest win, growth moment, a "plot twist" insight and next-year focus. Download a shareable PNG card.
 
-**Try it:** https://work-wrapped-year.netlify.app (press "Try sample notes" for a one-click demo)
+**Try it:** https://work-wrapped-year.netlify.app (press "Try sample notes": one click wraps an example year)
 Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2 (work tools and year in review), using **Netlify AI Gateway**.
 
 ![Recap cards](docs/recap.png)
@@ -11,12 +11,14 @@ Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2 (work
 
 `netlify/functions/wrap.mjs` is a Netlify Function at `POST /api/wrap`. It calls an Anthropic model (`claude-haiku-5-5`) through the AI Gateway using the `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` that Netlify sets automatically. There are no API keys in the repo and none to configure.
 
+- Every card is tied to your notes: the model must quote the line it used, and the function drops any quote that is not really in your notes. A big number that is not in the notes is removed.
 - The prompt tells the model to use only facts from the notes and treats the notes as untrusted data.
 - The reply is parsed and validated (`netlify/functions/lib.mjs`). Bad output never reaches the page.
 - Input is capped at 6,000 characters and each visitor gets 6 requests per minute, which protects the free credit balance.
 - If the gateway fails, the app shows a plain word-count recap and says clearly that AI was unavailable.
 - We do not store your notes. They pass through Netlify AI Gateway to a third-party model to build the recap.
-- Copy as text contains only the generated recap, never the raw notes.
+- Copy as text and the downloadable PNG card contain only the generated recap, never the raw notes. There is no share link, so nothing about your notes ends up in a URL.
+- The page shows an AI Gateway badge with the model name, or an "AI catching its breath" badge when it falls back.
 
 ## Run locally
 
