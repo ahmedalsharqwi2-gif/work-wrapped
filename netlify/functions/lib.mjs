@@ -16,7 +16,7 @@ Reply with ONLY a JSON object, no markdown, with these keys:
  "headline": "short punchy title for their year, max 8 words",
  "bigNumber": {"value": "a number or short stat taken from the notes", "label": "what it counts", "evidence": "exact line or phrase copied from the notes that contains it"},
  "themes": ["3 to 4 themes of the year, 1-3 words each"],
- "plotTwist": "one surprising pattern or insight about their year, one sentence, grounded in the notes",
+ "plotTwist": "one pattern you noticed across their notes, one sentence. Describe only what the notes show side by side. Do NOT claim one event caused or led to another unless a note says so. Phrase it tentatively, for example: Your notes show X alongside Y",
  "superpower": {"title": "2-4 word name", "detail": "one sentence", "evidence": "exact phrase copied from the notes"},
  "biggestWin": {"title": "short", "detail": "one sentence", "evidence": "exact phrase copied from the notes"},
  "growthMoment": {"title": "short", "detail": "one sentence about something hard or learned", "evidence": "exact phrase copied from the notes"},
@@ -75,7 +75,7 @@ export function fallback(notes) {
   for (const w of words) freq.set(w, (freq.get(w) || 0) + 1);
   const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w]) => w);
   const lines = notes.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  const first = lines[0] || 'Your year';
+  const first = (lines[0] || 'Your year').replace(/^[-*\u2022]\s*/, '');
   return {
     headline: 'Your year, in your own words',
     bigNumber: { value: String(lines.length), label: 'entries you wrote down' },

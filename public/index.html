@@ -7,6 +7,9 @@
 <meta name="description" content="Your work year, wrapped: paste your notes, get a click-through recap of your wins, themes and superpower, plus a card image to share.">
 <meta property="og:title" content="Work Wrapped">
 <meta property="og:description" content="Your work year, wrapped: a click-through recap with a downloadable card.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Work Wrapped">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +18,7 @@
   <section id="input" class="wrap">
     <h1>Work <span>Wrapped</span></h1>
     <p class="lead">Paste your wins, projects and lessons from the year. Get a click-through recap you can share as a card. Bullet points are fine.</p>
-    <div class="row" style="margin:0 0 4px"><button id="sample" class="btn ghost" type="button">Try sample notes</button><span class="muted small">No notes handy? One click wraps an example year.</span></div>
+    <div class="row" style="margin:0 0 4px"><button id="sample" class="btn ghost" type="button">Try sample notes</button><span class="muted small">No notes handy? One click fills example notes (one achievement per line) and wraps them.</span></div>
     <label for="nm">Your first name (optional)</label>
     <input id="nm" maxlength="40" placeholder="e.g. Sam" autocomplete="off">
     <label for="notes">Your year in notes</label>
@@ -37,6 +40,7 @@
     <div class="row">
       <button id="dl" class="btn">Download card (PNG)</button>
       <button id="copy" class="btn ghost">Copy as text</button>
+      <button id="retry" class="btn hidden">Try the AI again</button>
       <button id="again" class="btn ghost">Start over</button>
     </div>
     <p id="src" class="muted small"></p>
