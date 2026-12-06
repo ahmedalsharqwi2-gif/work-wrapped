@@ -15,7 +15,8 @@ Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2 (work
 - The reply is parsed and validated (`netlify/functions/lib.mjs`). Bad output never reaches the page.
 - Input is capped at 6,000 characters and each visitor gets 6 requests per minute, which protects the free credit balance.
 - If the gateway fails, the app shows a plain word-count recap and says clearly that AI was unavailable.
-- Notes are not stored anywhere.
+- We do not store your notes. They pass through Netlify AI Gateway to a third-party model to build the recap.
+- Copy as text contains only the generated recap, never the raw notes.
 
 ## Run locally
 
