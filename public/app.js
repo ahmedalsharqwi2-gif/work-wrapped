@@ -81,7 +81,7 @@ $('dl').onclick = () => {
   c.font = '700 54px system-ui,sans-serif'; let y = wrapText(c, w.headline, 80, 380, 920, 66);
   y += 20;
   if (w.bigNumber.value) { c.font = '800 120px system-ui,sans-serif'; c.fillText(w.bigNumber.value, 80, y + 100); c.font = '500 40px system-ui,sans-serif'; y = wrapText(c, w.bigNumber.label, 80, y + 160, 920, 50) + 10; }
-  c.font = '700 40px system-ui,sans-serif'; c.fillText('Themes: ' + w.themes.join(' · '), 80, y + 40); y += 110;
+  c.font = '700 40px system-ui,sans-serif'; y = wrapText(c, 'Themes: ' + w.themes.join(' · '), 80, y + 40, 920, 50) + 20;
   c.font = '500 38px system-ui,sans-serif'; y = wrapText(c, w.summary, 80, y, 920, 50);
   c.font = '600 30px system-ui,sans-serif'; c.globalAlpha = .85; c.fillText('Made with Work Wrapped · work-wrapped-year.netlify.app', 80, 1280); c.globalAlpha = 1;
   const a = document.createElement('a'); a.download = 'work-wrapped.png'; a.href = cv.toDataURL('image/png'); a.click();
