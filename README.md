@@ -5,7 +5,9 @@ Paste your work notes from the year and get a click-through year-in-review: head
 **Try it:** https://work-wrapped-year.netlify.app (press "Try sample notes": one click wraps an example year)
 Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2 (work tools and year in review), using **Netlify AI Gateway**.
 
-![Recap cards](docs/recap.png)
+![Title card](docs/title-card.png)
+
+![Plot twist card](docs/plot-twist.png)
 
 ## How it uses Netlify AI Gateway
 
