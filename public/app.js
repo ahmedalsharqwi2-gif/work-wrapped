@@ -47,17 +47,21 @@ function show() {
 }
 function go(d) { i = Math.max(0, Math.min(slides.length - 1, i + d)); show(); }
 
-$('notes').addEventListener('input', () => { $('count').textContent = `${$('notes').value.length} / 6000`; });
+$('notes').addEventListener('input', () => {
+  const n = $('notes').value.length; $('count').textContent = `${n} / 6000`;
+  $('count').style.color = n > 6000 ? '#ffb4a8' : '';
+  $('err').textContent = n > 6000 ? `Only the first 6000 characters are used. ${n - 6000} will be left out.` : '';
+});
 $('sample').onclick = () => { $('notes').value = SAMPLE; $('notes').dispatchEvent(new Event('input')); run(SAMPLE, true); };
 async function run(notesIn, sampleMode) {
   const notes = notesIn.trim(), name = $('nm').value.trim(); lastNotes = notes;
-  $('err').textContent = '';
+  $('err').textContent = notes.length > 6000 ? `Only the first 6000 characters are used. ${notes.length - 6000} will be left out.` : '';
   if (notes.length < 40) { $('err').textContent = 'Add a few more lines about your year (40+ characters), or try the sample.'; return; }
   const b = $('go'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Wrapping...';
   try {
-    const r = await fetch('/api/wrap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes, name }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+    const call = async () => { const r = await fetch('/api/wrap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes, name }) }); let d = {}; try { d = await r.json(); } catch {} if (r.status === 429) throw new Error('Too many recaps in a minute. Wait a moment and try again.'); if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d; };
+    let d = await call();
+    if (d.source !== 'ai-gateway') { b.innerHTML = '<span class="spin"></span>Trying the AI again...'; try { const d2 = await call(); if (d2.source === 'ai-gateway') d = d2; } catch {} }
     wrappedData = d.wrapped; who = name; slides = build(d.wrapped, name); plain = toText(d.wrapped, name); i = 0;
     gw = d.source === 'ai-gateway';
     $('src').innerHTML = gw ? `<span class="badge ok">AI Gateway · ${esc(d.model || 'model')}</span> Written by an AI model from your notes. Quotes marked &ldquo;From your notes&rdquo; were matched against your pasted text on the server. Long lines may be shortened (shown with \u2026).` : `<span class="badge warn">AI catching its breath</span> The AI was unavailable, so this recap uses simple word counts only. Try again in a minute.`;

@@ -37,4 +37,5 @@ export default async (req, context) => {
   }
 };
 
-export const config = { path: '/api/wrap' };
+// Platform-level limit: holds across all function instances (the in-memory limiter above does not).
+export const config = { path: '/api/wrap', rateLimit: { windowSize: 60, windowLimit: 6, aggregateBy: ['ip', 'domain'] } };
